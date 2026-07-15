@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     // IMPORTANT: When hosting on Netlify, change this to your Render URL!
     // Example: const API_BASE = 'https://my-backend-app.onrender.com';
-    const API_BASE = 'https://project2-5iyy.onrender.com';
+    const API_BASE = 'https://project2-1-6s7h.onrender.com';
 
     // Elements
     const busSelect = document.getElementById('bus-select');
