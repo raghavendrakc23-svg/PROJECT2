@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electrical Parameter Monitoring</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h2>⚡ Electrical Parameter Monitoring</h2>
+                <p class="subtitle">Smart Grid Fault Analysis Dashboard</p>
+            </div>
+            
+            <hr class="divider">
+            
+            <div class="filter-section">
+                <h3>📁 Data Source</h3>
+                <div class="filter-group">
+                    <label for="dataset-select">Active Dataset</label>
+                    <select id="dataset-select" class="glass-input">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="csv-upload" class="glass-button secondary" style="text-align: center; margin-bottom: 8px;">
+                        Upload New Dataset (CSV)
+                    </label>
+                    <input type="file" id="csv-upload" accept=".csv" style="display: none;">
+                    <button id="clear-datasets" class="glass-button secondary" style="text-align: center; color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">
+                        Clear All Datasets
+                    </button>
+                    <p id="upload-status" class="subtitle" style="text-align: center;"></p>
+                </div>
+            </div>
+            
+            <hr class="divider">
+            
+            <div class="filter-section">
+                <h3>🔧 Filters</h3>
+                
+                <div class="filter-group">
+                    <label for="bus-select">Select Bus</label>
+                    <select id="bus-select" class="glass-input">
+                        <option value="All Buses">All Buses</option>
+                        <!-- Bus options populated dynamically -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Condition</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="condition" value="All Records" checked> All Records</label>
+                        <label><input type="radio" name="condition" value="Normal Only"> Normal Only</label>
+                        <label><input type="radio" name="condition" value="Fault Only"> Fault Only</label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Record Range</label>
+                    <div class="range-inputs">
+                        <input type="number" id="record-start" class="glass-input" value="1" min="1">
+                        <span>to</span>
+                        <input type="number" id="record-end" class="glass-input" value="2000" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="divider">
+            
+            <div class="filter-section">
+                <h3>📈 Trend Parameter</h3>
+                <div class="filter-group">
+                    <select id="trend-param" class="glass-input">
+                        <option value="Voltage">Voltage</option>
+                        <option value="Current">Current</option>
+                        <option value="Frequency">Frequency</option>
+                        <option value="Voltage_Angle">Voltage Angle</option>
+                        <option value="Current_Angle">Current Angle</option>
+                        <option value="Apparent_Power">Apparent Power</option>
+                        <option value="Power_Factor">Power Factor</option>
+                        <option value="PF_Angle">PF Angle</option>
+                        <option value="Active_Power">Active Power</option>
+                        <option value="Reactive_Power">Reactive Power</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button id="apply-btn" class="glass-button primary">Apply Filters</button>
+
+            <div class="sidebar-footer">
+                <p>v2.0 · PMU Fault Dataset</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header glass-panel">
+                <div class="header-titles">
+                    <h1>⚡ Electrical Parameter Monitoring</h1>
+                    <p id="header-status" class="subtitle">Loading data...</p>
+                </div>
+                <div class="status-badge">
+                    <span class="pulse-dot"></span> System Online
+                </div>
+            </header>
+
+            <section class="kpi-grid">
+                <div class="kpi-card glass-panel" id="kpi-voltage">
+                    <div class="kpi-title">⚡ Avg Voltage</div>
+                    <div class="kpi-value">--</div>
+                    <div class="kpi-delta">--</div>
+                </div>
+                <div class="kpi-card glass-panel" id="kpi-current">
+                    <div class="kpi-title">🔌 Avg Current</div>
+                    <div class="kpi-value">--</div>
+                    <div class="kpi-delta">--</div>
+                </div>
+                <div class="kpi-card glass-panel" id="kpi-freq">
+                    <div class="kpi-title">🌀 Avg Frequency</div>
+                    <div class="kpi-value">--</div>
+                    <div class="kpi-delta">--</div>
+                </div>
+                <div class="kpi-card glass-panel" id="kpi-fault-rate">
+                    <div class="kpi-title">🔴 Fault Rate</div>
+                    <div class="kpi-value">--</div>
+                    <div class="kpi-delta">--</div>
+                </div>
+                <div class="kpi-card glass-panel normal-card" id="kpi-normal">
+                    <div class="kpi-title">✅ Normal Records</div>
+                    <div class="kpi-value">--</div>
+                    <div class="kpi-delta">--</div>
+                </div>
+                <div class="kpi-card glass-panel fault-card" id="kpi-fault">
+                    <div class="kpi-title">⚠️ Fault Records</div>
+                    <div class="kpi-value">--</div>
+                    <div class="kpi-delta">--</div>
+                </div>
+            </section>
+
+            <section class="chart-section glass-panel">
+                <div class="section-header">
+                    <h2>📈 Trend Analysis</h2>
+                </div>
+                <div id="trend-chart" class="plot-container"></div>
+            </section>
+
+            <div class="charts-row">
+                <section class="chart-section glass-panel half-width">
+                    <div class="section-header">
+                        <h2>🔍 Fault Distribution</h2>
+                    </div>
+                    <div id="pie-chart" class="plot-container small-plot"></div>
+                </section>
+                <section class="chart-section glass-panel half-width">
+                    <div class="section-header">
+                        <h2>🔵 Voltage vs Current Scatter</h2>
+                    </div>
+                    <div id="scatter-chart" class="plot-container small-plot"></div>
+                </section>
+            </div>
+
+            <section class="chart-section glass-panel">
+                <div class="section-header">
+                    <h2>🏥 Bus Health Scorecard</h2>
+                </div>
+                <div id="scorecard-chart" class="plot-container"></div>
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/app.js?v=5"></script>
+</body>
+</html>
